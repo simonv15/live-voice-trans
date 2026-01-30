@@ -34,7 +34,7 @@ live-voice-trans/
 ## Implementation Steps
 
 ### 1. Update Dependencies (pyproject.toml)
-Add:
+Update the `dependencies` array in existing pyproject.toml to include:
 - `sounddevice>=0.5.1`
 - `numpy>=2.0.0`
 - `faster-whisper>=1.1.0`
@@ -58,6 +58,7 @@ Error handling:
 - Check for available microphone on initialization
 - Handle empty recordings (< 0.5 seconds)
 - Catch device errors during streaming
+- Handle KeyboardInterrupt (Ctrl+C) gracefully
 
 ### 4. Implement Transcriber (src/transcriber.py)
 Class: `VoiceTranscriber`
@@ -89,6 +90,11 @@ Flow:
    - Display transcription with separator
    - Accept 'quit'/'q' to exit
 
+Error handling:
+- Wrap main loop in try/except to catch KeyboardInterrupt (Ctrl+C)
+- Display clean exit message on interrupt
+- Ensure graceful cleanup of resources
+
 Display format:
 ```
 === Voice Transcription Tool ===
@@ -113,7 +119,6 @@ Exclude:
 - `*.pyc`
 - `.DS_Store`
 - `*.wav` (any test audio files)
-- Model cache paths if needed
 
 ### 7. Update README.md
 Sections:
@@ -124,17 +129,18 @@ Sections:
 - **Model Options**: Table of available models (tiny, base, small, medium)
 - **Troubleshooting**:
   - Microphone permissions on macOS
+  - PortAudio dependency (usually bundled with sounddevice, but if issues arise: `brew install portaudio`)
   - Model download issues
   - Accuracy tips (speak clearly, reduce background noise)
 
 ## Critical Files to Create/Modify
 
-1. `pyproject.toml` - Add dependencies
+1. `pyproject.toml` - Update dependencies array
 2. `src/__init__.py` - Create empty file for package
 3. `src/config.py` - Configuration constants
-4. `src/audio_recorder.py` - Recording logic (~80 lines)
-5. `src/transcriber.py` - Transcription logic (~60 lines)
-6. `main.py` - CLI interface (~100 lines)
+4. `src/audio_recorder.py` - Recording logic
+5. `src/transcriber.py` - Transcription logic
+6. `main.py` - Update CLI interface with full implementation
 7. `.gitignore` - Exclude Python artifacts
 8. `README.md` - Complete documentation
 
